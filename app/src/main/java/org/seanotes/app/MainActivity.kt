@@ -112,7 +112,10 @@ fun ListScreen(vm: NotesViewModel, s: UiState) {
                         // At the top level the title is a location switcher; inside a folder it's just the folder name.
                         Row(Modifier.clickable(enabled = s.folder.isEmpty()) { wsMenu = true }, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f, fill = false)) {
-                                Text(if (s.folder.isEmpty()) (s.workspaces.firstOrNull { it.id == s.activeId }?.name ?: "Notes") else s.folder.substringAfterLast('/'), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                val ws = s.workspaces.firstOrNull { it.id == s.activeId }
+                                // A library and path is long, and its end matters most, so it gets smaller text and a second line.
+                                if (s.folder.isEmpty() && ws != null && ws.title != ws.name) Text(ws.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                else Text(if (s.folder.isEmpty()) (ws?.title ?: "Notes") else s.folder.substringAfterLast('/'), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (s.status.isNotEmpty()) Text(s.status, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             if (s.folder.isEmpty()) Icon(Icons.Default.ArrowDropDown, "Switch location")
@@ -120,7 +123,7 @@ fun ListScreen(vm: NotesViewModel, s: UiState) {
                         DropdownMenu(wsMenu, { wsMenu = false }) {
                             s.workspaces.forEach { w ->
                                 DropdownMenuItem(
-                                    text = { Column { Text(w.name); Text("${w.repoName} → ${w.folderLabel}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) } },
+                                    text = { LocationLabel(w, w.id == s.activeId) },
                                     leadingIcon = { if (w.id == s.activeId) Icon(Icons.Default.Check, null) else Spacer(Modifier.size(24.dp)) },
                                     onClick = { wsMenu = false; vm.switchTo(w.id) },
                                 )
@@ -314,9 +317,18 @@ fun EditorScreen(vm: NotesViewModel, s: UiState) {
     }
 }
 
+/** A location in a menu: its name with the library and folder below it, or only those if it has no name. */
+@Composable
+fun LocationLabel(w: Workspace, active: Boolean) {
+    Column {
+        Text(w.title, style = MaterialTheme.typography.titleMedium, color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        if (w.named != null) Text("${w.repoName} → ${w.folderLabel}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 fun LocationDialog(vm: NotesViewModel, title: String, repos: List<Repo>, initial: Workspace?, onDismiss: () -> Unit, onSave: (String, Repo, String) -> Unit) {
-    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var name by remember { mutableStateOf(initial?.named ?: "") }
     var folder by remember { mutableStateOf(initial?.folder?.let { if (it == "/") "" else it } ?: "") }
     var repoId by remember { mutableStateOf(initial?.repoId ?: "") }
     var picker by remember { mutableStateOf(false) }
@@ -326,7 +338,7 @@ fun LocationDialog(vm: NotesViewModel, title: String, repos: List<Repo>, initial
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true,
-                    placeholder = { Text(repos.firstOrNull { it.id == repoId }?.name ?: "e.g. Work notes") })
+                    placeholder = { Text(repos.firstOrNull { it.id == repoId }?.let { Workspace.defaultTitle(it.name, folder) } ?: "e.g. Work notes") })
                 OutlinedTextField(folder, { folder = it }, label = { Text("Folder (optional)") }, singleLine = true,
                     trailingIcon = { IconButton({ picker = true }, enabled = repoId.isNotEmpty()) { Icon(Icons.Default.FolderOpen, "Browse folders") } },
                     supportingText = { Text(if (repoId.isEmpty()) "Pick a library below, then browse its folders" else "Empty = whole library. Tap the folder icon to browse or create one.") })
@@ -399,8 +411,8 @@ fun SettingsScreen(vm: NotesViewModel, s: UiState) {
                 if (s.workspaces.isEmpty()) Text("No locations yet.", color = MaterialTheme.colorScheme.outline)
                 s.workspaces.forEach { w ->
                     ListItem(
-                        headlineContent = { Text(w.name) },
-                        supportingContent = { Text("${w.repoName} → ${w.folderLabel}") },
+                        headlineContent = { Text(w.title) },
+                        supportingContent = if (w.named != null) { { Text("${w.repoName} → ${w.folderLabel}") } } else null,
                         leadingContent = { RadioButton(selected = w.id == s.activeId, onClick = null) },
                         trailingContent = {
                             Row {
