@@ -60,6 +60,16 @@ class NoteStore(ctx: Context, wsId: String) {
 /** One synced location: a library (or a folder inside it) with its own local notes and sync state. */
 @Serializable data class Workspace(val id: String, val name: String, val repoId: String, val repoName: String, val folder: String = "/") {
     val folderLabel: String get() = if (folder == "/") "whole library" else folder
+    /** Whether the user gave it a name; otherwise [name] is the library's. */
+    val named: String? get() = name.takeIf { it != repoName }
+    /** The name to show: its own, or the library and path, so folders of one library can be told apart. */
+    val title: String get() = named ?: defaultTitle(repoName, folder)
+    /** [title], plus the library and path if the title doesn't have them. */
+    val fullTitle: String get() = if (named != null) "$title · $repoName → $folderLabel" else title
+
+    companion object {
+        fun defaultTitle(repoName: String, folder: String): String = folder.trim().trim('/').let { if (it.isEmpty()) repoName else "$repoName/$it" }
+    }
 }
 
 class Prefs(private val ctx: Context) {

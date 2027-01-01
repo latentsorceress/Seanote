@@ -166,7 +166,7 @@ fun ShareScreen(shared: Shared, onClose: () -> Unit) {
                 }
                 prefs.lastShareWs = wsId; prefs.setLastShareFolder(wsId, folder)
                 SyncEngine.syncSoon(ctx)
-                Toast.makeText(ctx, "Saved to ${ws.name}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "Saved to ${ws.title}", Toast.LENGTH_SHORT).show()
                 onClose()
             } catch (e: Exception) {
                 saving = false
@@ -195,7 +195,7 @@ fun ShareScreen(shared: Shared, onClose: () -> Unit) {
                         Icon(Icons.Default.Cloud, null); Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text("Location", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
-                            Text("${ws.name}  ·  ${ws.repoName} → ${ws.folderLabel}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(ws.fullTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Icon(Icons.Default.ArrowDropDown, null)
                     }
@@ -203,7 +203,7 @@ fun ShareScreen(shared: Shared, onClose: () -> Unit) {
                 DropdownMenu(wsMenu, { wsMenu = false }) {
                     workspaces.forEach { w ->
                         DropdownMenuItem(
-                            text = { Column { Text(w.name); Text("${w.repoName} → ${w.folderLabel}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) } },
+                            text = { LocationLabel(w, w.id == wsId) },
                             leadingIcon = { if (w.id == wsId) Icon(Icons.Default.Check, null) else Spacer(Modifier.size(24.dp)) },
                             onClick = { wsMenu = false; wsId = w.id },
                         )

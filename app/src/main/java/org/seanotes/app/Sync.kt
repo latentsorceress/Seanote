@@ -43,7 +43,7 @@ object SyncEngine {
         for (ws in Prefs(ctx).workspaces) {
             val r = run(ctx, ws)
             total = SyncResult(total.up + r.up, total.down + r.down, total.deleted + r.deleted, total.conflicts + r.conflicts,
-                total.errors + r.errors.map { "${ws.name}: $it" }, total.attachments + r.attachments)
+                total.errors + r.errors.map { "${ws.title}: $it" }, total.attachments + r.attachments)
         }
         return total
     }

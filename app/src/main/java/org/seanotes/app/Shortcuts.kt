@@ -16,8 +16,8 @@ object Shortcuts {
             val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(ctx).coerceIn(1, 4)
             val list = Prefs(ctx).workspaces.take(max).map { w ->
                 ShortcutInfoCompat.Builder(ctx, ID_PREFIX + w.id)
-                    .setShortLabel(w.name)
-                    .setLongLabel("${w.name} · ${w.repoName}")
+                    .setShortLabel(w.title)
+                    .setLongLabel(w.fullTitle)
                     .setIcon(IconCompat.createWithResource(ctx, R.mipmap.ic_launcher))
                     .setCategories(setOf(CATEGORY))
                     .setLongLived(true)
