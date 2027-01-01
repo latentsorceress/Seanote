@@ -36,7 +36,7 @@ by Seafile Ltd.**
 ## Install
 
 Grab the latest APK from the
-[releases / CI artifacts](https://gitlab.com/latentsorceress/seanotes) and
+[releases](https://github.com/latentsorceress/Seanote/releases) and
 open it on your device (you'll need to allow installing from your browser or
 file manager).
 
@@ -70,17 +70,21 @@ no longer install over existing installs.
 
 ### CI
 
-`.gitlab-ci.yml` runs lint and a debug build on every push, and builds a
-signed release APK on the default branch and on tags. For signing, set these
-CI/CD variables (protected, and masked where possible): `KEYSTORE_B64`
-(the keystore, base64-encoded), `KEYSTORE_PASSWORD`, `KEYSTORE_KEY_ALIAS`,
-`KEYSTORE_KEY_PASSWORD`.
+`.github/workflows/build.yml` runs lint and a debug build on every pull
+request. Merging a new `versionName` to `main` publishes a signed release,
+with its notes from `CHANGELOG.md`. For signing, set these Actions secrets:
+`KEYSTORE_FILE` (the keystore, base64-encoded), `KEYSTORE_PASSWORD`,
+`KEY_ALIAS`, `KEY_PASSWORD`.
 
 ## Privacy
 
 SeaNotes talks only to the Seafile server you configure. It has no analytics,
 no ads and no other network connections. Your access token is only sent to
 that server.
+
+## License
+
+SeaNotes is licensed under the [GNU General Public License v3.0](LICENSE).
 
 ## Support
 
